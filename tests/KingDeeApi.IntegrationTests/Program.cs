@@ -3,6 +3,7 @@ using KingDeeApi.Http;
 using KingDeeApi.IntegrationTests;
 using KingDeeApi.Models.MaterialManufacturing;
 using KingDeeApi.Models.Materials;
+using KingDeeApi.Models.Boms;
 using KingDeeApi.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -106,6 +107,63 @@ try
         "Manufacturing information update completed. Success: {SuccessCount}; Failed: {FailCount}.",
         manufacturingResult.SuccessCount,
         manufacturingResult.FailCount);
+
+    Console.WriteLine();
+    Console.WriteLine($"请在金蝶中审核物料 {materialNumber}，完成后按 Enter 继续创建 BOM...");
+    Console.ReadLine();
+
+    var bomSettings = settings.MockBom;
+    var bomNumber = materialNumber + bomSettings.NumberSuffix;
+    logger.LogInformation(
+        "Creating BOM {BomNumber} for material {MaterialNumber}.",
+        bomNumber,
+        materialNumber);
+
+    var bomResult = await application.Services
+        .GetRequiredService<IKingDeeBomService>()
+        .BatchAddAsync(
+            new BomBatchAddRequest
+            {
+                Data =
+                [
+                    new BomAddItem
+                    {
+                        Number = bomNumber,
+                        CreateOrganizationNumber = settings.MockMaterial.CreateOrganization,
+                        TypeNumber = bomSettings.BomType,
+                        BomUse = bomSettings.BomUse,
+                        MaterialNumber = materialNumber,
+                        ManufacturingUnitNumber = settings.MockMaterial.ManufacturingUnit,
+                        BaseUnitNumber = settings.MockMaterial.BaseUnit,
+                        Entries =
+                        [
+                            new BomEntryItem
+                            {
+                                EntryType = bomSettings.EntryType,
+                                MaterialNumber = bomSettings.ComponentMaterialNumber,
+                                ChildType = bomSettings.ChildType,
+                                QuantityType = bomSettings.QuantityType,
+                                UnitNumber = bomSettings.ComponentUnit,
+                                Numerator = bomSettings.Numerator,
+                                Denominator = bomSettings.Denominator,
+                                OwnerType = bomSettings.OwnerType,
+                                IssueMode = bomSettings.IssueMode,
+                                SupplyOrganizationNumber = bomSettings.SupplyOrganization,
+                                WarehouseNumber = bomSettings.Warehouse,
+                                BackflushMode = bomSettings.BackflushMode,
+                                ValidFrom = bomSettings.ValidFrom,
+                                ValidTo = bomSettings.ValidTo
+                            }
+                        ]
+                    }
+                ]
+            },
+            CreateRequestOptions());
+
+    logger.LogInformation(
+        "BOM creation completed. Success: {SuccessCount}; Failed: {FailCount}.",
+        bomResult.SuccessCount,
+        bomResult.FailCount);
 }
 catch (Exception exception)
 {

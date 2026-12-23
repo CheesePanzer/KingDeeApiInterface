@@ -5,6 +5,8 @@ internal sealed class KingDeeIntegrationOptions
     public KingDeeConnectionOptions Connection { get; set; } = new();
 
     public MockMaterialOptions MockMaterial { get; set; } = new();
+
+    public MockBomOptions MockBom { get; set; } = new();
 }
 
 internal sealed class KingDeeConnectionOptions
@@ -49,4 +51,41 @@ internal sealed class MockMaterialOptions
     public string SupplyOrganization { get; set; } = "01";
 
     public string SubItemUnit { get; set; } = "pcs";
+}
+
+internal sealed class MockBomOptions
+{
+    public string NumberSuffix { get; set; } = "-BOM001";
+
+    public string ComponentMaterialNumber { get; set; } = "04.06.03.0001";
+
+    public string ComponentUnit { get; set; } = "kg";
+
+    public string BomType { get; set; } = "MFGBOM";
+
+    public string BomUse { get; set; } = "A,B,C,D";
+
+    public string EntryType { get; set; } = "A";
+
+    public string ChildType { get; set; } = "1";
+
+    public string QuantityType { get; set; } = "B";
+
+    public string Numerator { get; set; } = "1";
+
+    public string Denominator { get; set; } = "1";
+
+    public string OwnerType { get; set; } = "bos_org";
+
+    public string IssueMode { get; set; } = "11010";
+
+    public string SupplyOrganization { get; set; } = "01";
+
+    public string Warehouse { get; set; } = "CK-005";
+
+    public string BackflushMode { get; set; } = "B";
+
+    public string ValidFrom { get; set; } = "1970-01-01 00:00:00";
+
+    public string ValidTo { get; set; } = "2999-12-31 23:59:59";
 }

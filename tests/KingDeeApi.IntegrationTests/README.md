@@ -62,5 +62,9 @@ dotnet run --project tests/KingDeeApi.IntegrationTests/KingDeeApi.IntegrationTes
 
 1. 物料和组织公共信息批量新增；
 2. 更新批量新增物料时自动生成的物料生产信息。
+3. 暂停并等待人工在金蝶中审核新物料；
+4. 按 Enter 后，使用新物料作为产品、既有基础物料作为子项创建 BOM。
+
+BOM 模拟数据位于 `KingDeeIntegration:MockBom`。默认子项物料编码沿用旧 Python 测试中的 `04.06.03.0001`，发料组织为 `01`，默认发料仓库为 `CK-005`。运行前应确认目标环境中存在对应物料、单位、组织和仓库。
 
 每次运行会按 UTC 时间生成新的物料编码。程序会在真实环境创建数据，目前不会自动删除；连接或业务调用失败时进程退出码为 1。
