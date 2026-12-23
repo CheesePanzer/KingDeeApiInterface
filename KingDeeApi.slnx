@@ -3,6 +3,7 @@
     <Project Path="src/KingDeeApi/KingDeeApi.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/KingDeeApi.IntegrationTests/KingDeeApi.IntegrationTests.csproj" />
     <Project Path="tests/KingDeeApi.Tests/KingDeeApi.Tests.csproj" />
   </Folder>
 </Solution>

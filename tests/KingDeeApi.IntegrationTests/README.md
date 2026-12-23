@@ -1,0 +1,64 @@
+# KingDeeApi 接口联调程序
+
+该项目使用 `WebApplication.CreateBuilder` 模拟 ASP.NET Core 应用注册并直接调用真实金蝶接口。它是可执行联调程序，不是 xUnit 测试项目。
+
+## 配置
+
+连接与认证配置保存在本地 `appsettings.Development.json`：
+
+```json
+{
+  "KingDeeIntegration": {
+    "Connection": {
+      "Domain": "https://example.kingdee.com",
+      "Identity": "identity",
+      "AppId": "app-id",
+      "AppSecret": "app-secret",
+      "Username": "username",
+      "AccountId": "account-id",
+      "Language": "zh_CN"
+    }
+  }
+}
+```
+
+该文件已被 `.gitignore` 排除。也可以改用环境变量：
+
+```powershell
+$env:KingDeeIntegration__Connection__Domain = "https://example.kingdee.com"
+$env:KingDeeIntegration__Connection__Identity = "identity"
+$env:KingDeeIntegration__Connection__AppId = "app-id"
+$env:KingDeeIntegration__Connection__AppSecret = "app-secret"
+$env:KingDeeIntegration__Connection__Username = "username"
+$env:KingDeeIntegration__Connection__AccountId = "account-id"
+```
+
+测试数据单独保存在 `appsettings.IntegrationTests.json` 的 `KingDeeIntegration:MockMaterial` 节点，默认沿用 `docs/ErpApiTest.py`：
+
+```text
+创建组织：01
+基本单位：pcs
+物料属性：10030
+领送料方式：11010
+倒冲方式：A
+生产单位：pcs
+供货库存组织：01
+子项单位：pcs
+```
+
+如环境中的基础资料编码不同，可使用 `KingDeeIntegration__MockMaterial__配置项` 环境变量覆盖，或创建不提交 Git 的 `appsettings.IntegrationTests.local.json`。
+
+## 执行
+
+```powershell
+dotnet run --project tests/KingDeeApi.IntegrationTests/KingDeeApi.IntegrationTests.csproj
+```
+
+也可以在 Visual Studio 中将 `KingDeeApi.IntegrationTests` 设为启动项目后直接运行。
+
+当前场景按顺序调用：
+
+1. 物料和组织公共信息批量新增；
+2. 使用同一物料编码新增物料生产信息。
+
+每次运行会按 UTC 时间生成新的物料编码。程序会在真实环境创建数据，目前不会自动删除；连接或业务调用失败时进程退出码为 1。

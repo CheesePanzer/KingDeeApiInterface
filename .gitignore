@@ -22,3 +22,8 @@
 ## Operating system files
 .DS_Store
 Thumbs.db
+
+## Local integration-test settings
+appsettings.IntegrationTests.local.json
+appsettings.Development.json
+/docs/ErpApiTest.py
