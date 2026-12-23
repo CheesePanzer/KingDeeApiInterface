@@ -45,13 +45,18 @@ internal static class KingDeeHttpClientExtensions
 
         if (!response.IsSuccessStatusCode)
         {
+            var responseDetail = requestUri.Contains("/oauth2/", StringComparison.OrdinalIgnoreCase)
+                ? "Authentication response body omitted."
+                : responseContent;
+
             logger.LogWarning(
-                "Kingdee API request POST {RequestUri} failed with HTTP {StatusCode}.",
+                "Kingdee API request POST {RequestUri} failed with HTTP {StatusCode}. Response: {Response}",
                 requestUri,
-                (int)response.StatusCode);
+                (int)response.StatusCode,
+                responseDetail);
 
             throw new KingDeeApiException(
-                $"Kingdee API returned HTTP {(int)response.StatusCode}.",
+                $"Kingdee API returned HTTP {(int)response.StatusCode}: {responseDetail}",
                 response.StatusCode);
         }
 
