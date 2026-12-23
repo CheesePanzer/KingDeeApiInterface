@@ -1,0 +1,570 @@
+# 金蝶 DTS 接口文档解析说明
+
+## 1. 目录内容
+
+当前目录包含从金蝶平台导出的接口定义文件：
+
+```text
+物料批量查询_batchQuery_xk.dts
+物料组织公共信息批量新增_batchAdd_xk.dts
+```
+
+`.dts` 在这里不是 TypeScript 声明文件，也不是 OpenAPI、Swagger、HTML、PDF 或 Word 文档，而是金蝶使用的专有结构化导出格式。
+
+当前两个文件分别描述一个业务接口：
+
+| 文件 | 接口编号 | 相对路径 |
+| --- | --- | --- |
+| `物料批量查询_batchQuery_xk.dts` | `batchQuery` | `/v2/basedata/bd_material/batchQuery` |
+| `物料组织公共信息批量新增_batchAdd_xk.dts` | `batchAdd` | `/v2/basedata/bd_materialcommon/batchAdd` |
+
+这些接口仅作为 DTS 格式样本，不表示当前类库需要实现对应业务接口。
+
+## 2. DTS 文件结构
+
+文件整体结构为：
+
+```text
+(<引用元数据 JSON>)@ISC@[<接口记录 JSON>]
+```
+
+示意内容：
+
+```text
+({
+  "entityName": "openapi_apilist",
+  "entityTitle": "API服务",
+  "id": "...",
+  "number": "batchQuery",
+  "isRef": false
+})@ISC@[
+  {
+    "name": "...",
+    "number": "batchQuery",
+    "urlformat": "/v2/...",
+    "bodyentryentity": [],
+    "respentryentity": []
+  }
+]
+```
+
+可以将单个文件分为两部分：
+
+1. 引用元数据：说明导出的实体类型、接口编号和内部 ID。
+2. 接口记录：包含接口名称、路径、请求头、请求字段、响应字段、版本和示例等完整定义。
+
+文件通常是一行很长的文本，不应依赖换行或缩进解析。
+
+## 3. 可提取信息
+
+接口记录中可以提取以下信息：
+
+- 接口名称和编号；
+- 相对 URL；
+- HTTP 方法内部编码；
+- 操作类型，例如 `query`、`save`；
+- 产品版本和修改时间；
+- 请求 Header；
+- 请求体字段名、类型、必填性、说明和示例；
+- 响应字段名、类型、说明和示例；
+- 请求与响应字段的层级关系；
+- `Entries` 集合及其子项；
+- 查询字段与业务对象属性之间的过滤关系；
+- 金蝶底层业务对象及属性路径。
+
+主要字段集合通常包括：
+
+| DTS 字段 | 含义 |
+| --- | --- |
+| `name` | 接口显示名称 |
+| `number` | 接口编号，可作为方法名来源 |
+| `urlformat` | 接口相对路径 |
+| `httpmethod` | HTTP 方法内部编码 |
+| `operate` | 操作类型 |
+| `version` | 接口版本 |
+| `cosmicver` | 金蝶产品版本 |
+| `headerentryentity` | 请求 Header 定义 |
+| `bodyentryentity` | 请求字段定义 |
+| `respentryentity` | 响应字段定义 |
+| `filter_entity` | 查询过滤条件 |
+
+字段定义中常见属性：
+
+| DTS 字段 | 含义 |
+| --- | --- |
+| `paramname` | 请求 JSON 字段名 |
+| `paramtype` | 请求字段类型 |
+| `must` | 请求字段是否必填 |
+| `bodyparamdes` | 请求字段说明 |
+| `example` | 请求示例 |
+| `objpropname` | 底层业务对象属性路径 |
+| `respparamname` | 响应 JSON 字段名 |
+| `respparamtype` | 响应字段类型 |
+| `respparamdes` | 响应字段说明 |
+| `respexample` | 响应示例 |
+| `respobjpropname` | 响应对应的业务对象属性路径 |
+| `id` / `pid` | 字段节点及父节点关系 |
+| `body_level` / `resp_level` | 字段层级 |
+
+具体字段名称可能因 DTS 版本不同而变化，解析器应允许字段缺失并输出诊断信息。
+
+## 4. Python 解析思路
+
+### 4.1 基础解析
+
+Python 标准库即可完成解析：
+
+1. 使用 UTF-8 读取整个文件；
+2. 查找 `@ISC@` 分隔符；
+3. 验证分隔符只出现一次；
+4. 左侧去除首尾空白及外层圆括号；
+5. 使用 `json.loads` 解析左侧引用元数据；
+6. 使用 `json.loads` 解析右侧接口记录数组；
+7. 保留源文件路径和记录序号，便于诊断定位。
+
+伪代码：
+
+```python
+text = path.read_text(encoding="utf-8")
+header_text, records_text = text.split("@ISC@", maxsplit=1)
+
+header = json.loads(remove_outer_parentheses(header_text))
+records = json.loads(records_text)
+```
+
+不能直接对整个文件调用 `json.load()`，因为圆括号和 `@ISC@` 不属于 JSON 语法。
+
+### 4.2 示例值二次解析
+
+部分示例字段本身是字符串化 JSON：
+
+```json
+{
+  "example": {
+    "zh_CN": "[\"Item-00030902\",\"Item-00030903\"]"
+  }
+}
+```
+
+解析器可以尝试对示例字符串再次执行 `json.loads()`，但失败时应保留原始字符串，不应中断整个接口解析。
+
+建议同时保留：
+
+- `raw_example`：原始示例文本；
+- `parsed_example`：能够成功二次解析时的结构化值。
+
+### 4.3 层级重建
+
+`Entries` 等集合通过 `id`、`pid` 和层级字段表达父子关系：
+
+```text
+serviceattribute
+└── number
+```
+
+重建步骤：
+
+1. 按原始顺序保存所有字段；
+2. 建立 `id -> 字段列表` 的多值索引；
+3. 对存在 `pid` 的字段查找父节点；
+4. 将子字段挂到父节点；
+5. 若 ID 重复、父节点不存在或存在多个候选父节点，输出诊断而不是静默选择。
+
+不能假定内部 `id` 全局唯一。字段的稳定身份建议组合使用：
+
+```text
+接口编号 + 请求/响应方向 + 协议字段名 + 对象属性路径 + 原始顺序
+```
+
+### 4.4 规范化中间模型
+
+第一版脚本应先生成规范化中间 JSON，而不是直接生成 C#。
+
+建议结构：
+
+```json
+{
+  "source": {
+    "file": "物料批量查询_batchQuery_xk.dts",
+    "recordIndex": 0
+  },
+  "name": "物料批量查询",
+  "operationId": "batchQuery",
+  "path": "/v2/basedata/bd_material/batchQuery",
+  "httpMethod": {
+    "raw": "1",
+    "resolved": null
+  },
+  "operation": "query",
+  "version": "2",
+  "productVersion": "5.0.027",
+  "headers": [],
+  "request": {
+    "fields": []
+  },
+  "response": {
+    "fields": []
+  },
+  "diagnostics": []
+}
+```
+
+中间模型必须保留原始值，避免生成规则变化后必须重新分析 DTS。
+
+### 4.5 诊断信息
+
+解析器不应静默猜测或修复异常。建议输出以下诊断：
+
+- 缺少或重复的 `@ISC@`；
+- 左右两侧 JSON 解析失败；
+- 接口记录数组为空；
+- 一个文件包含多条记录；
+- 文件头编号与正文编号不一致；
+- 未识别的 HTTP 方法编码；
+- 未识别的字段类型；
+- 重复字段名；
+- 重复内部 ID；
+- `pid` 对应父节点不存在；
+- `Entries` 没有子字段；
+- 示例无法二次解析；
+- 示例类型与字段类型不一致；
+- 请求或响应字段定义缺失。
+
+诊断建议包含级别：
+
+```text
+info
+warning
+error
+```
+
+其中 `warning` 不阻止输出中间模型，`error` 阻止该接口进入代码生成阶段。
+
+## 5. 类型映射建议
+
+基础映射可以从下表开始：
+
+| 金蝶类型 | C# 建议类型 |
+| --- | --- |
+| `String` | `string` |
+| `Boolean` | `bool` |
+| `Integer` | `int` |
+| `Long` | `long` |
+| `Decimal` | `decimal` |
+| `Date` | `DateOnly` 或协议字符串 |
+| `DateTime` | `DateTime` 或协议字符串 |
+| `Array<String>` | `IReadOnlyList<string>` |
+| `Array<Long>` | `IReadOnlyList<long>` |
+| `Entries` | `IReadOnlyList<TEntry>` |
+
+请求 DTO 可以根据 `must` 较严格地决定可空性：
+
+- 必填值类型使用非可空类型；
+- 可选值类型使用可空类型；
+- 必填引用类型使用非可空类型；
+- 可选引用类型使用可空类型。
+
+响应 DTO 应更保守。即使 DTS 将字段标记为必填，真实数据中的关联对象或历史数据仍可能缺失，因此首版响应字段可默认生成可空类型，再通过真实响应收紧。
+
+## 6. 不能直接推断的内容
+
+以下信息不能仅凭当前样本可靠决定：
+
+- `httpmethod = "1"` 是否始终表示 POST；
+- 请求是否还有 DTS 未描述的公共包络；
+- 查询响应是否直接返回数组或分页对象；
+- 保存类接口的通用响应数据结构；
+- `Long` 在 JSON 中使用数字还是字符串；
+- `Date` 和 `DateTime` 的时区语义；
+- 响应字段是否真的全部非空；
+- Header 列表是否包含所有网关公共 Header；
+- 枚举说明是否稳定且完整。
+
+这些内容应在代码生成前通过官方通用协议或真实环境响应确认。
+
+## 7. 反向生成 C# 源码
+
+### 7.1 生成顺序
+
+建议分为四层生成：
+
+1. 请求 DTO；
+2. 响应 DTO；
+3. 客户端接口方法；
+4. 客户端实现方法。
+
+不要直接修改人工维护文件。建议生成到独立目录：
+
+```text
+src/KingDeeApi/Generated/
+├── Models/
+└── Clients/
+```
+
+生成文件顶部应包含：
+
+```csharp
+// <auto-generated />
+```
+
+人工扩展使用其他 partial 文件，避免重新生成时覆盖手写逻辑。
+
+### 7.2 命名规则
+
+接口编号可以作为方法名基础：
+
+```text
+batchQuery -> BatchQueryAsync
+batchAdd   -> BatchAddAsync
+```
+
+DTO 名称建议包含业务对象和操作：
+
+```text
+MaterialBatchQueryRequest
+MaterialBatchQueryResponse
+MaterialCommonBatchAddRequest
+MaterialCommonBatchAddResponse
+```
+
+协议属性必须显式使用 `[JsonPropertyName]`：
+
+```csharp
+public sealed record MaterialCommonItem
+{
+    [JsonPropertyName("taxrate_number")]
+    public string? TaxRateNumber { get; init; }
+}
+```
+
+不能依赖 camelCase 策略，因为金蝶协议同时存在 camelCase 和 snake_case。
+
+### 7.3 请求 DTO
+
+请求字段适合较高程度自动生成：
+
+- 根据协议字段名生成 PascalCase 属性；
+- 使用 `[JsonPropertyName]` 保留原始名称；
+- 根据类型表映射 C# 类型；
+- 根据 `must` 生成可空性；
+- 根据 `Entries` 生成子项 record；
+- 将字段说明和示例写入 XML 注释；
+- 将来源 DTS、产品版本写入生成注释。
+
+枚举候选首版仍使用 `string`，在 XML 注释中列出可能值。不要仅通过中文描述自动生成正式 enum。
+
+### 7.4 响应 DTO
+
+响应生成需要更谨慎：
+
+- 没有 `respentryentity` 时不生成虚构响应模型；
+- 可以临时使用 `JsonElement` 作为未知 `data` 类型；
+- `Entries` 可以按 `pid` 生成集合子项；
+- 点路径关联对象首版建议保持接近协议的扁平属性；
+- 响应属性首版默认可空；
+- 真实环境契约测试通过后再收紧类型。
+
+通用外层响应：
+
+```csharp
+KingDeeResponse<TData>
+```
+
+已由类库基础设施统一解包，生成的业务方法只需要声明 `data` 对应的模型。
+
+### 7.5 客户端方法
+
+生成的方法应复用现有 `IKingDeeErpClient`：
+
+```csharp
+public Task<MaterialBatchQueryResponse> BatchQueryAsync(
+    MaterialBatchQueryRequest request,
+    KingDeeRequestOptions? requestOptions = null,
+    CancellationToken cancellationToken = default)
+{
+    return _client.PostAsync<MaterialBatchQueryRequest, MaterialBatchQueryResponse>(
+        "v2/basedata/bd_material/batchQuery",
+        request,
+        requestOptions,
+        cancellationToken);
+}
+```
+
+生成器负责：
+
+- 生成相对路径常量；
+- 生成方法名；
+- 引用请求和响应 DTO；
+- 传递 `CancellationToken`；
+- 根据 DTS Header 定义决定是否暴露幂等选项；
+- 不处理 Token，Token 由认证 Handler 自动添加。
+
+### 7.6 生成清单
+
+建议每次生成同时写入清单：
+
+```json
+{
+  "generatorVersion": "1.0.0",
+  "sourceHash": "...",
+  "generatedAt": "...",
+  "interfaces": [
+    {
+      "operationId": "batchQuery",
+      "source": "物料批量查询_batchQuery_xk.dts",
+      "files": []
+    }
+  ]
+}
+```
+
+用途：
+
+- 判断 DTS 是否变化；
+- 清理已删除接口的旧生成文件；
+- 避免覆盖人工文件；
+- 支持可重复生成；
+- 在代码审查时追踪来源。
+
+## 8. 生成代码验证
+
+生成后至少执行：
+
+1. `dotnet format`；
+2. `dotnet build`；
+3. JSON 序列化快照测试；
+4. 示例值反序列化测试；
+5. DTS 字段与 C# 属性覆盖率检查；
+6. 真实环境契约测试。
+
+建议生成器输出字段覆盖报告：
+
+```text
+请求字段总数
+已生成字段数
+忽略字段数
+未识别类型数
+响应字段总数
+缺失响应定义数
+```
+
+真实环境返回的 JSON 应与生成模型进行差异比较，重点检查：
+
+- 数字与数字字符串；
+- null 与缺失字段；
+- 日期格式；
+- 集合层级；
+- 文档未声明字段；
+- 文档声明但实际不返回字段。
+
+## 9. 推荐实施阶段
+
+### 阶段一：DTS 解析器
+
+- 读取和拆分 DTS；
+- 解析两段 JSON；
+- 输出规范化中间 JSON；
+- 输出诊断报告；
+- 不生成 C#。
+
+### 阶段二：样本审核
+
+- 使用当前两个 DTS 验证中间模型；
+- 确认 HTTP 方法编码；
+- 确认 URL 拼接方式；
+- 确认 Long、日期和响应包络。
+
+### 阶段三：请求 DTO 生成
+
+- 生成 request record；
+- 生成 Entries 子项；
+- 生成 JSON 属性映射；
+- 生成注释和来源信息。
+
+### 阶段四：响应与客户端生成
+
+- 仅为响应定义完整的接口生成响应 DTO；
+- 生成客户端方法草稿；
+- 对缺失响应定义的接口输出警告并跳过强类型响应生成。
+
+### 阶段五：契约验证与扩展
+
+- 使用真实环境响应验证；
+- 修正映射规则；
+- 增加更多 DTS 样本；
+- 样本稳定后再考虑自动写入正式源码目录。
+
+## 10. 当前提取目标
+
+当前阶段不生成 C# 源码，也不生成包含平台内部信息的完整中间模型。提取器只生成适合人和 LLM 阅读的精简 JSON API 报告，供后续人工审核和接口设计使用。
+
+报告保留：
+
+- 接口名称、编号、用途、请求方式、URL 和版本；
+- 更新时间、创建者和来源 DTS；
+- 请求头名称、示例值和说明；
+- 请求与返回字段的名称、类型、必填性、说明、层级和示例；
+- 由字段示例组合的请求对象草稿；
+- DTS 缺失内容和推断边界。
+
+报告过滤：
+
+- 金蝶平台内部 ID、`pid` 和序号；
+- 底层业务对象和属性映射；
+- 全部多语言副本，只保留首选语言；
+- 修改人对象、扩展实体、过滤器内部表示和生成器元数据；
+- 浏览量、评分和收藏状态等非 API 契约内容。
+
+## 11. 当前提取脚本
+
+仓库中的首版实现为：
+
+```text
+tools/kd_dts_extract.py
+```
+
+运行方式：
+
+```powershell
+py tools/kd_dts_extract.py docs/kdOffcialDoc -o artifacts/kd-api-report.json
+```
+
+指定其他首选语言：
+
+```powershell
+py tools/kd_dts_extract.py docs/kdOffcialDoc --locale en_US -o artifacts/kd-api-report-en.json
+```
+
+脚本支持单个 DTS、多个 DTS 或目录递归扫描。未指定 `-o` 时写入标准输出。一个报告通过顶层 `apis` 数组包含多个接口。
+
+当前样本已通过官方页面确认 `httpmethod = "1"` 表示 `POST`。其他未知编码仍会显示原始编码，不会猜测。
+
+DTS 不一定包含网页上的完整请求和返回结构。例如当前 `batchAdd` DTS 有 32 个请求字段，但没有返回字段，也没有网页展示的 `data` 请求包络和通用返回对象。脚本不会将用户提供的网页内容硬编码为所有接口的通用规则，而会在报告中明确提示缺失，交由 LLM 设计接口前核对。
+
+### 11.1 规模和依赖评估
+
+当前样本和实现规模：
+
+| 项目 | 规模 |
+| --- | ---: |
+| DTS 文件 | 2 个 |
+| DTS 输入 | 约 144 KB |
+| 请求字段 | 42 个 |
+| 响应字段 | 187 个 |
+| 提取脚本 | 约 300 行、11 KB |
+| 格式化 JSON 报告 | 约 45 KB |
+
+脚本只使用 Python 标准库，运行时依赖为 Python 3.10 或更高版本，不需要 `pip install`、虚拟环境或 `requirements.txt`。当前开发环境已使用 `py` 和 Python 3.14 验证。
+
+若只维持“DTS 到 LLM 报告”的目标，预计最终规模为 350-500 行。可增加约 100-200 行标准库 `unittest` 测试，不需要第三方依赖。
+
+现阶段不建议引入 `pydantic`、模板引擎或源码生成依赖。标准库 `json` 即可稳定生成报告。
+
+### 11.2 使用边界
+
+1. 提取器负责把 DTS 转为精简、可审阅的事实报告；
+2. LLM 读取报告，结合现有类库结构提出接口设计；
+3. 人工补充网页中存在但 DTS 缺失的请求包络、返回结构和错误码；
+4. 设计确认后再单独实施接口代码，不由本脚本直接生成。
+
+当前主要风险是 DTS 契约不完整，而不是 Python 解析能力。尤其不能把字段示例自动拼出的 JSON 当作官方完整请求，也不能在 DTS 缺少返回定义时虚构强类型返回模型。

@@ -1,0 +1,1487 @@
+{
+  "reportVersion": "1.0",
+  "locale": "zh_CN",
+  "description": "供 LLM 审阅和设计接口的人类可读 API 契约；不用于直接生成源码。",
+  "apis": [
+    {
+      "name": "物料批量查询",
+      "operationId": "batchQuery",
+      "description": "物料批量查询",
+      "method": "POST",
+      "path": "/v2/basedata/bd_material/batchQuery",
+      "productVersion": "Cosmic V5.0.027",
+      "apiVersion": "2",
+      "updatedAt": "2025-08-11 15:47:19 UTC+8",
+      "creator": "resource administrator",
+      "sourceFile": "物料批量查询_batchQuery_xk.dts",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "description": "内容格式"
+        },
+        {
+          "name": "accesstoken",
+          "value": "获取的accesstoken值",
+          "description": "Token认证方式的请求令牌，其它访问策略请查看认证鉴权指南了解。"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "唯一的requestId",
+          "description": "非必传参数，防止接口被重复调用"
+        },
+        {
+          "name": "x-acgw-appid",
+          "value": "网关颁发的应用id值",
+          "description": "网关颁发的应用id值"
+        },
+        {
+          "name": "x-acgw-identity",
+          "value": "获取的“x-acgw-identity”值",
+          "description": "调用API的身份标识，第三方应用启用后自动颁发"
+        }
+      ],
+      "requestFields": [
+        {
+          "name": "id",
+          "type": "Array<Long>",
+          "description": "id",
+          "level": 1,
+          "example": [
+            "6248905637182660608",
+            "7627559557886004224"
+          ],
+          "required": false
+        },
+        {
+          "name": "number",
+          "type": "Array<String>",
+          "description": "编码",
+          "level": 1,
+          "example": [
+            "Item-00030902",
+            "Item-00030903"
+          ],
+          "required": false
+        },
+        {
+          "name": "createorg_number",
+          "type": "Array<String>",
+          "description": "创建组织.编码",
+          "level": 1,
+          "example": [
+            "A0000000"
+          ],
+          "required": false
+        },
+        {
+          "name": "start_createtime",
+          "type": "DateTime",
+          "description": "过滤创建日期起始日期",
+          "level": 1,
+          "example": "2025-05-06 17:01:16",
+          "required": false
+        },
+        {
+          "name": "end_createtime",
+          "type": "DateTime",
+          "description": "过滤创建日期截止日期",
+          "level": 1,
+          "example": "2025-05-06 17:01:16",
+          "required": false
+        },
+        {
+          "name": "start_modifytime",
+          "type": "DateTime",
+          "description": "过滤修改时间起始日期",
+          "level": 1,
+          "example": "2025-05-06 17:01:16",
+          "required": false
+        },
+        {
+          "name": "end_modifytime",
+          "type": "DateTime",
+          "description": "过滤修改时间截止日期",
+          "level": 1,
+          "example": "2025-05-06 17:01:16",
+          "required": false
+        },
+        {
+          "name": "start_approvedate",
+          "type": "Date",
+          "description": "过滤审核时间起始日期",
+          "level": 1,
+          "example": "2025-05-05",
+          "required": false
+        },
+        {
+          "name": "end_approvedate",
+          "type": "Date",
+          "description": "过滤审核时间截止日期",
+          "level": 1,
+          "example": "2025-05-05",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "Array<String>",
+          "description": "数据状态 [A:暂存, B:已提交, C:已审核]",
+          "level": 1,
+          "example": [
+            "A",
+            "B"
+          ],
+          "required": false
+        }
+      ],
+      "responseFields": [
+        {
+          "name": "id",
+          "type": "Long",
+          "description": "id",
+          "level": 1,
+          "example": "5773415022363451392"
+        },
+        {
+          "name": "number",
+          "type": "String",
+          "description": "编码",
+          "level": 1,
+          "example": "HZ56r"
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "description": "名称",
+          "level": 1,
+          "example": "i8lRF"
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "description": "数据状态 [A:暂存, B:已提交, C:已审核]",
+          "level": 1,
+          "example": "A"
+        },
+        {
+          "name": "enable",
+          "type": "String",
+          "description": "使用状态 [0:禁用, 1:可用]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "createtime",
+          "type": "DateTime",
+          "description": "创建时间",
+          "level": 1,
+          "example": "2023-08-31 17:12:09"
+        },
+        {
+          "name": "modifytime",
+          "type": "DateTime",
+          "description": "修改时间",
+          "level": 1,
+          "example": "2023-08-31 17:12:09"
+        },
+        {
+          "name": "masterid",
+          "type": "Long",
+          "description": "主数据内码",
+          "level": 1,
+          "example": "5578319947105679360"
+        },
+        {
+          "name": "ctrlstrategy",
+          "type": "String",
+          "description": "控制策略 [5:全局共享]",
+          "level": 1,
+          "example": "5"
+        },
+        {
+          "name": "sourcedata",
+          "type": "Long",
+          "description": "原资料id",
+          "level": 1,
+          "example": "6337000391597312000"
+        },
+        {
+          "name": "bitindex",
+          "type": "Integer",
+          "description": "位图",
+          "level": 1,
+          "example": 68
+        },
+        {
+          "name": "srcindex",
+          "type": "Integer",
+          "description": "原资料位图",
+          "level": 1,
+          "example": 12
+        },
+        {
+          "name": "disabledate",
+          "type": "DateTime",
+          "description": "禁用时间",
+          "level": 1,
+          "example": "2023-08-31 17:12:09"
+        },
+        {
+          "name": "approvedate",
+          "type": "Date",
+          "description": "审核日期",
+          "level": 1,
+          "example": "2023-08-31"
+        },
+        {
+          "name": "description",
+          "type": "String",
+          "description": "描述",
+          "level": 1,
+          "example": "fFIKI"
+        },
+        {
+          "name": "oldnumber",
+          "type": "String",
+          "description": "旧物料编码",
+          "level": 1,
+          "example": "4CeJZ"
+        },
+        {
+          "name": "helpcode",
+          "type": "String",
+          "description": "助记码",
+          "level": 1,
+          "example": "6cB3v"
+        },
+        {
+          "name": "modelnum",
+          "type": "String",
+          "description": "规格型号",
+          "level": 1,
+          "example": "MiBeK"
+        },
+        {
+          "name": "materialform",
+          "type": "String",
+          "description": "物料形态 [1:液体, 2:固体, 3:气体]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "hazardous",
+          "type": "String",
+          "description": "物料危险性 [1:有毒, 2:易燃, 3:易爆]",
+          "level": 1,
+          "example": "000"
+        },
+        {
+          "name": "enabletrustee",
+          "type": "Boolean",
+          "description": "可受托",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "enablelot",
+          "type": "Boolean",
+          "description": "启用批号管理(已废弃)",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "enableserial",
+          "type": "Boolean",
+          "description": "启用序列号管理(已废弃)",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "lifetime",
+          "type": "Integer",
+          "description": "寿命期(废弃)",
+          "level": 1,
+          "example": 4
+        },
+        {
+          "name": "shelflife",
+          "type": "Integer",
+          "description": "在架寿命期(废弃)",
+          "level": 1,
+          "example": 26
+        },
+        {
+          "name": "alertleadtime",
+          "type": "Integer",
+          "description": "寿命预警提前期(废弃)",
+          "level": 1,
+          "example": 5
+        },
+        {
+          "name": "isuseauxpty",
+          "type": "Boolean",
+          "description": "启用辅助属性",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "serialunit",
+          "type": "String",
+          "description": "序列号计量单位 [1:天, 2:月, 3:年]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "enablelotsatinf",
+          "type": "Boolean",
+          "description": "批号启用附属信息(废弃)",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "lotsatinfoscheme",
+          "type": "String",
+          "description": "批号附属信息方案 [](废弃)",
+          "level": 1,
+          "example": "00"
+        },
+        {
+          "name": "enablesersatinf",
+          "type": "Boolean",
+          "description": "序列号启用附属信息(废弃)",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "sersatinfoscheme",
+          "type": "String",
+          "description": "序列号附属信息方案 [](废弃)",
+          "level": 1,
+          "example": "00"
+        },
+        {
+          "name": "enablelifemgr",
+          "type": "Boolean",
+          "description": "启用寿命管理(废弃)",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "isdisposable",
+          "type": "Boolean",
+          "description": "品类物料",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "isoutputrequest",
+          "type": "Boolean",
+          "description": "仅出货必录序列号",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "picturefield",
+          "type": "String",
+          "description": "图片",
+          "level": 1,
+          "example": "dQcsr"
+        },
+        {
+          "name": "netweight",
+          "type": "Decimal",
+          "description": "净重",
+          "level": 1,
+          "example": "777.59"
+        },
+        {
+          "name": "grossweight",
+          "type": "Decimal",
+          "description": "毛重",
+          "level": 1,
+          "example": "660.61"
+        },
+        {
+          "name": "height",
+          "type": "Decimal",
+          "description": "高度",
+          "level": 1,
+          "example": "430.71"
+        },
+        {
+          "name": "width",
+          "type": "Decimal",
+          "description": "宽度",
+          "level": 1,
+          "example": "311.52"
+        },
+        {
+          "name": "length",
+          "type": "Decimal",
+          "description": "长度",
+          "level": 1,
+          "example": "173.70"
+        },
+        {
+          "name": "volume",
+          "type": "Decimal",
+          "description": "体积",
+          "level": 1,
+          "example": "715.79"
+        },
+        {
+          "name": "unitconvertdir",
+          "type": "String",
+          "description": "换算方向 [A:计量单位-辅助单位, B:辅助单位-计量单位, C:相互换算, D:互不换算]",
+          "level": 1,
+          "example": "A"
+        },
+        {
+          "name": "simplepinyin",
+          "type": "String",
+          "description": "简拼",
+          "level": 1,
+          "example": "61n3b"
+        },
+        {
+          "name": "farmproducts",
+          "type": "Boolean",
+          "description": "农产品",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "deductiblerate",
+          "type": "Decimal",
+          "description": "可抵扣率(%)",
+          "level": 1,
+          "example": "549.65"
+        },
+        {
+          "name": "sparepart",
+          "type": "Boolean",
+          "description": "备件",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "completetag",
+          "type": "Boolean",
+          "description": "整机标识",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "isversionaffectplan",
+          "type": "Boolean",
+          "description": "影响计划",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "isenablematerialversion",
+          "type": "Boolean",
+          "description": "启用版本管理",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "isversionaffectinv",
+          "type": "Boolean",
+          "description": "影响库存",
+          "level": 1,
+          "example": false
+        },
+        {
+          "name": "plmmaterialid",
+          "type": "Long",
+          "description": "PLM物料ID",
+          "level": 1,
+          "example": "2471549765447693312"
+        },
+        {
+          "name": "entryentity",
+          "type": "Entries",
+          "description": "单位信息单据体",
+          "level": 1,
+          "example": [
+            {},
+            {}
+          ]
+        },
+        {
+          "name": "auxptyentry",
+          "type": "Entries",
+          "description": "辅助属性单据体",
+          "level": 1,
+          "example": [
+            {},
+            {}
+          ]
+        },
+        {
+          "name": "entry_groupstandard",
+          "type": "Entries",
+          "description": "分类标准",
+          "level": 1,
+          "example": [
+            {},
+            {}
+          ]
+        },
+        {
+          "name": "creator_id",
+          "type": "Long",
+          "description": "创建人.id",
+          "level": 1,
+          "example": 16
+        },
+        {
+          "name": "creator_number",
+          "type": "String",
+          "description": "创建人.工号",
+          "level": 1,
+          "example": "Cb5Yb"
+        },
+        {
+          "name": "creator_name",
+          "type": "String",
+          "description": "创建人.姓名",
+          "level": 1,
+          "example": "xDC5c"
+        },
+        {
+          "name": "creator_masterid",
+          "type": "Long",
+          "description": "创建人.主数据内码",
+          "level": 1,
+          "example": "1767428444501008384"
+        },
+        {
+          "name": "creator_picturefield",
+          "type": "String",
+          "description": "创建人.人员头像",
+          "level": 1,
+          "example": "SBoHo"
+        },
+        {
+          "name": "modifier_id",
+          "type": "Long",
+          "description": "修改人.id",
+          "level": 1,
+          "example": 10
+        },
+        {
+          "name": "modifier_number",
+          "type": "String",
+          "description": "修改人.工号",
+          "level": 1,
+          "example": "hoxDt"
+        },
+        {
+          "name": "modifier_name",
+          "type": "String",
+          "description": "修改人.姓名",
+          "level": 1,
+          "example": "oPDuH"
+        },
+        {
+          "name": "modifier_masterid",
+          "type": "Long",
+          "description": "修改人.主数据内码",
+          "level": 1,
+          "example": "7632477036391631872"
+        },
+        {
+          "name": "modifier_picturefield",
+          "type": "String",
+          "description": "修改人.人员头像",
+          "level": 1,
+          "example": "KwXGE"
+        },
+        {
+          "name": "org_id",
+          "type": "Long",
+          "description": "管理组织.id",
+          "level": 1,
+          "example": "19868758916723712"
+        },
+        {
+          "name": "org_number",
+          "type": "String",
+          "description": "管理组织.编码",
+          "level": 1,
+          "example": "dj4Sv"
+        },
+        {
+          "name": "org_name",
+          "type": "String",
+          "description": "管理组织.名称",
+          "level": 1,
+          "example": "oqlBW"
+        },
+        {
+          "name": "org_masterid",
+          "type": "Long",
+          "description": "管理组织.主数据内码",
+          "level": 1,
+          "example": "1235062369744218112"
+        },
+        {
+          "name": "createorg_id",
+          "type": "Long",
+          "description": "创建组织.id",
+          "level": 1,
+          "example": "3607599985539843072"
+        },
+        {
+          "name": "createorg_number",
+          "type": "String",
+          "description": "创建组织.编码",
+          "level": 1,
+          "example": "TWgVs"
+        },
+        {
+          "name": "createorg_name",
+          "type": "String",
+          "description": "创建组织.名称",
+          "level": 1,
+          "example": "hHYOt"
+        },
+        {
+          "name": "createorg_masterid",
+          "type": "Long",
+          "description": "创建组织.主数据内码",
+          "level": 1,
+          "example": "5031884859247300608"
+        },
+        {
+          "name": "useorg_id",
+          "type": "Long",
+          "description": "业务组织.id",
+          "level": 1,
+          "example": "3951500226232455168"
+        },
+        {
+          "name": "useorg_number",
+          "type": "String",
+          "description": "业务组织.编码",
+          "level": 1,
+          "example": "owULc"
+        },
+        {
+          "name": "useorg_name",
+          "type": "String",
+          "description": "业务组织.名称",
+          "level": 1,
+          "example": "iFJAZ"
+        },
+        {
+          "name": "useorg_masterid",
+          "type": "Long",
+          "description": "业务组织.主数据内码",
+          "level": 1,
+          "example": "2131888339476442112"
+        },
+        {
+          "name": "disabler_id",
+          "type": "Long",
+          "description": "禁用人.id",
+          "level": 1,
+          "example": 39
+        },
+        {
+          "name": "disabler_number",
+          "type": "String",
+          "description": "禁用人.工号",
+          "level": 1,
+          "example": "T9r73"
+        },
+        {
+          "name": "disabler_name",
+          "type": "String",
+          "description": "禁用人.姓名",
+          "level": 1,
+          "example": "M48qf"
+        },
+        {
+          "name": "disabler_masterid",
+          "type": "Long",
+          "description": "禁用人.主数据内码",
+          "level": 1,
+          "example": "4698654269033572352"
+        },
+        {
+          "name": "disabler_picturefield",
+          "type": "String",
+          "description": "禁用人.人员头像",
+          "level": 1,
+          "example": "3WGpX"
+        },
+        {
+          "name": "baseunit_id",
+          "type": "Long",
+          "description": "基本单位.id",
+          "level": 1,
+          "example": "4368298311447970816"
+        },
+        {
+          "name": "baseunit_number",
+          "type": "String",
+          "description": "基本单位.编码",
+          "level": 1,
+          "example": "LVFxt"
+        },
+        {
+          "name": "baseunit_name",
+          "type": "String",
+          "description": "基本单位.名称",
+          "level": 1,
+          "example": "Ll0LV"
+        },
+        {
+          "name": "baseunit_status",
+          "type": "String",
+          "description": "基本单位.数据状态 [A:暂存, B:已提交, C:已审核]",
+          "level": 1,
+          "example": "C"
+        },
+        {
+          "name": "baseunit_enable",
+          "type": "String",
+          "description": "基本单位.使用状态 [0:禁用, 1:可用]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "baseunit_masterid",
+          "type": "Long",
+          "description": "基本单位.主数据内码",
+          "level": 1,
+          "example": "3528465741292639232"
+        },
+        {
+          "name": "baseunit_precision",
+          "type": "Integer",
+          "description": "基本单位.单位精度",
+          "level": 1,
+          "example": 55
+        },
+        {
+          "name": "baseunit_precisionaccount",
+          "type": "String",
+          "description": "基本单位.精度处理 [1:四舍五入, 2:舍位, 3:进位]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "baseunit_conversiontype",
+          "type": "String",
+          "description": "基本单位.换算类型 [1:固定, 2:浮动]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "approverid_id",
+          "type": "Long",
+          "description": "审核人.id",
+          "level": 1,
+          "example": 43
+        },
+        {
+          "name": "approverid_number",
+          "type": "String",
+          "description": "审核人.工号",
+          "level": 1,
+          "example": "hiKXM"
+        },
+        {
+          "name": "approverid_name",
+          "type": "String",
+          "description": "审核人.姓名",
+          "level": 1,
+          "example": "u2NTW"
+        },
+        {
+          "name": "approverid_masterid",
+          "type": "Long",
+          "description": "审核人.主数据内码",
+          "level": 1,
+          "example": "6201734642655535104"
+        },
+        {
+          "name": "approverid_picturefield",
+          "type": "String",
+          "description": "审核人.人员头像",
+          "level": 1,
+          "example": "hd9cJ"
+        },
+        {
+          "name": "group_id",
+          "type": "Long",
+          "description": "物料分组.id",
+          "level": 1,
+          "example": "9037314037682274304"
+        },
+        {
+          "name": "group_number",
+          "type": "String",
+          "description": "物料分组.编码",
+          "level": 1,
+          "example": "T3a4p"
+        },
+        {
+          "name": "group_name",
+          "type": "String",
+          "description": "物料分组.名称",
+          "level": 1,
+          "example": "5bvrH"
+        },
+        {
+          "name": "group_masterid",
+          "type": "Long",
+          "description": "物料分组.主数据内码",
+          "level": 1,
+          "example": "5223854551881348096"
+        },
+        {
+          "name": "group_longnumber",
+          "type": "String",
+          "description": "物料分组.长编码",
+          "level": 1,
+          "example": "2DdvS"
+        },
+        {
+          "name": "group_fullname",
+          "type": "String",
+          "description": "物料分组.全称",
+          "level": 1,
+          "example": "o6pgF"
+        },
+        {
+          "name": "id",
+          "type": "Long",
+          "description": "单位信息单据体.id",
+          "level": 2,
+          "example": "5718570851214077952"
+        },
+        {
+          "name": "seq",
+          "type": "Integer",
+          "description": "单位信息单据体.分录行号",
+          "level": 2,
+          "example": 40
+        },
+        {
+          "name": "numerator",
+          "type": "Integer",
+          "description": "单位信息单据体.基本单位换算系数",
+          "level": 2,
+          "example": 18
+        },
+        {
+          "name": "denominator",
+          "type": "Integer",
+          "description": "单位信息单据体.源单位换算系数",
+          "level": 2,
+          "example": 68
+        },
+        {
+          "name": "converttype",
+          "type": "String",
+          "description": "单位信息单据体.换算类型 [1:固定, 2:浮动]",
+          "level": 2,
+          "example": "1"
+        },
+        {
+          "name": "appscen",
+          "type": "String",
+          "description": "单位信息单据体.应用场景 [1:采购, 2:销售, 3:库存, 4:辅助, 5:销售计价]",
+          "level": 2,
+          "example": "1"
+        },
+        {
+          "name": "unitconvertid",
+          "type": "Long",
+          "description": "单位信息单据体.单位转换实体id",
+          "level": 2,
+          "example": "6881857516100316160"
+        },
+        {
+          "name": "precision",
+          "type": "Integer",
+          "description": "单位信息单据体.源单位精度",
+          "level": 2,
+          "example": 31
+        },
+        {
+          "name": "id",
+          "type": "Long",
+          "description": "辅助属性单据体.id",
+          "level": 2,
+          "example": "3736407306645974016"
+        },
+        {
+          "name": "seq",
+          "type": "Integer",
+          "description": "辅助属性单据体.分录行号",
+          "level": 2,
+          "example": 33
+        },
+        {
+          "name": "iscomcontrol",
+          "type": "Boolean",
+          "description": "辅助属性单据体.组合控制",
+          "level": 2,
+          "example": false
+        },
+        {
+          "name": "isaffectinv",
+          "type": "Boolean",
+          "description": "辅助属性单据体.影响库存",
+          "level": 2,
+          "example": true
+        },
+        {
+          "name": "isaffectprice",
+          "type": "Boolean",
+          "description": "辅助属性单据体.影响成本",
+          "level": 2,
+          "example": false
+        },
+        {
+          "name": "isaffectplan",
+          "type": "Boolean",
+          "description": "辅助属性单据体.影响计划",
+          "level": 2,
+          "example": false
+        },
+        {
+          "name": "serialmu_id",
+          "type": "Long",
+          "description": "序列号计量单位.id",
+          "level": 1,
+          "example": "4473038055048526848"
+        },
+        {
+          "name": "serialmu_number",
+          "type": "String",
+          "description": "序列号计量单位.编码",
+          "level": 1,
+          "example": "AMDuY"
+        },
+        {
+          "name": "serialmu_name",
+          "type": "String",
+          "description": "序列号计量单位.名称",
+          "level": 1,
+          "example": "No5Gw"
+        },
+        {
+          "name": "serialmu_status",
+          "type": "String",
+          "description": "序列号计量单位.数据状态 [A:暂存, B:已提交, C:已审核]",
+          "level": 1,
+          "example": "C"
+        },
+        {
+          "name": "serialmu_enable",
+          "type": "String",
+          "description": "序列号计量单位.使用状态 [0:禁用, 1:可用]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "serialmu_masterid",
+          "type": "Long",
+          "description": "序列号计量单位.主数据内码",
+          "level": 1,
+          "example": "3130639486378439680"
+        },
+        {
+          "name": "serialmu_precision",
+          "type": "Integer",
+          "description": "序列号计量单位.单位精度",
+          "level": 1,
+          "example": 87
+        },
+        {
+          "name": "serialmu_precisionaccount",
+          "type": "String",
+          "description": "序列号计量单位.精度处理 [1:四舍五入, 2:舍位, 3:进位]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "serialmu_conversiontype",
+          "type": "String",
+          "description": "序列号计量单位.换算类型 [1:固定, 2:浮动]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "weightunit_id",
+          "type": "Long",
+          "description": "重量单位.id",
+          "level": 1,
+          "example": "5101626046834139136"
+        },
+        {
+          "name": "weightunit_number",
+          "type": "String",
+          "description": "重量单位.编码",
+          "level": 1,
+          "example": "CXcDJ"
+        },
+        {
+          "name": "weightunit_name",
+          "type": "String",
+          "description": "重量单位.名称",
+          "level": 1,
+          "example": "oQMcR"
+        },
+        {
+          "name": "weightunit_status",
+          "type": "String",
+          "description": "重量单位.数据状态 [A:暂存, B:已提交, C:已审核]",
+          "level": 1,
+          "example": "C"
+        },
+        {
+          "name": "weightunit_enable",
+          "type": "String",
+          "description": "重量单位.使用状态 [0:禁用, 1:可用]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "weightunit_masterid",
+          "type": "Long",
+          "description": "重量单位.主数据内码",
+          "level": 1,
+          "example": "7218690111665638400"
+        },
+        {
+          "name": "weightunit_precision",
+          "type": "Integer",
+          "description": "重量单位.单位精度",
+          "level": 1,
+          "example": 50
+        },
+        {
+          "name": "weightunit_precisionaccount",
+          "type": "String",
+          "description": "重量单位.精度处理 [1:四舍五入, 2:舍位, 3:进位]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "weightunit_conversiontype",
+          "type": "String",
+          "description": "重量单位.换算类型 [1:固定, 2:浮动]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "lengthunit_id",
+          "type": "Long",
+          "description": "尺寸单位.id",
+          "level": 1,
+          "example": "4510769268579841024"
+        },
+        {
+          "name": "lengthunit_number",
+          "type": "String",
+          "description": "尺寸单位.编码",
+          "level": 1,
+          "example": "95U2R"
+        },
+        {
+          "name": "lengthunit_name",
+          "type": "String",
+          "description": "尺寸单位.名称",
+          "level": 1,
+          "example": "3okPQ"
+        },
+        {
+          "name": "lengthunit_status",
+          "type": "String",
+          "description": "尺寸单位.数据状态 [A:暂存, B:已提交, C:已审核]",
+          "level": 1,
+          "example": "C"
+        },
+        {
+          "name": "lengthunit_enable",
+          "type": "String",
+          "description": "尺寸单位.使用状态 [0:禁用, 1:可用]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "lengthunit_masterid",
+          "type": "Long",
+          "description": "尺寸单位.主数据内码",
+          "level": 1,
+          "example": "2874208377717698560"
+        },
+        {
+          "name": "lengthunit_precision",
+          "type": "Integer",
+          "description": "尺寸单位.单位精度",
+          "level": 1,
+          "example": 23
+        },
+        {
+          "name": "lengthunit_precisionaccount",
+          "type": "String",
+          "description": "尺寸单位.精度处理 [1:四舍五入, 2:舍位, 3:进位]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "lengthunit_conversiontype",
+          "type": "String",
+          "description": "尺寸单位.换算类型 [1:固定, 2:浮动]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "volumnunit_id",
+          "type": "Long",
+          "description": "体积单位.id",
+          "level": 1,
+          "example": "5972853294740922368"
+        },
+        {
+          "name": "volumnunit_number",
+          "type": "String",
+          "description": "体积单位.编码",
+          "level": 1,
+          "example": "JkJ27"
+        },
+        {
+          "name": "volumnunit_name",
+          "type": "String",
+          "description": "体积单位.名称",
+          "level": 1,
+          "example": "0vAF4"
+        },
+        {
+          "name": "volumnunit_status",
+          "type": "String",
+          "description": "体积单位.数据状态 [A:暂存, B:已提交, C:已审核]",
+          "level": 1,
+          "example": "C"
+        },
+        {
+          "name": "volumnunit_enable",
+          "type": "String",
+          "description": "体积单位.使用状态 [0:禁用, 1:可用]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "volumnunit_masterid",
+          "type": "Long",
+          "description": "体积单位.主数据内码",
+          "level": 1,
+          "example": "3186020583696394240"
+        },
+        {
+          "name": "volumnunit_precision",
+          "type": "Integer",
+          "description": "体积单位.单位精度",
+          "level": 1,
+          "example": 18
+        },
+        {
+          "name": "volumnunit_precisionaccount",
+          "type": "String",
+          "description": "体积单位.精度处理 [1:四舍五入, 2:舍位, 3:进位]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "volumnunit_conversiontype",
+          "type": "String",
+          "description": "体积单位.换算类型 [1:固定, 2:浮动]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "id",
+          "type": "Long",
+          "description": "分类标准.id",
+          "level": 2,
+          "example": "4707148609112654848"
+        },
+        {
+          "name": "seq",
+          "type": "Integer",
+          "description": "分类标准.分录行号",
+          "level": 2,
+          "example": 49
+        },
+        {
+          "name": "auxptyunit_id",
+          "type": "Long",
+          "description": "辅助单位.id",
+          "level": 1,
+          "example": "2232242920531412992"
+        },
+        {
+          "name": "auxptyunit_number",
+          "type": "String",
+          "description": "辅助单位.编码",
+          "level": 1,
+          "example": "45M9d"
+        },
+        {
+          "name": "auxptyunit_name",
+          "type": "String",
+          "description": "辅助单位.名称",
+          "level": 1,
+          "example": "QPgJJ"
+        },
+        {
+          "name": "auxptyunit_status",
+          "type": "String",
+          "description": "辅助单位.数据状态 [A:暂存, B:已提交, C:已审核]",
+          "level": 1,
+          "example": "C"
+        },
+        {
+          "name": "auxptyunit_enable",
+          "type": "String",
+          "description": "辅助单位.使用状态 [0:禁用, 1:可用]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "auxptyunit_masterid",
+          "type": "Long",
+          "description": "辅助单位.主数据内码",
+          "level": 1,
+          "example": "5386147724718824448"
+        },
+        {
+          "name": "auxptyunit_precision",
+          "type": "Integer",
+          "description": "辅助单位.单位精度",
+          "level": 1,
+          "example": 44
+        },
+        {
+          "name": "auxptyunit_precisionaccount",
+          "type": "String",
+          "description": "辅助单位.精度处理 [1:四舍五入, 2:舍位, 3:进位]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "auxptyunit_conversiontype",
+          "type": "String",
+          "description": "辅助单位.换算类型 [1:固定, 2:浮动]",
+          "level": 1,
+          "example": "1"
+        },
+        {
+          "name": "taxrate_id",
+          "type": "Long",
+          "description": "默认税率(%).id",
+          "level": 1,
+          "example": "1226228552126185472"
+        },
+        {
+          "name": "taxrate_number",
+          "type": "String",
+          "description": "默认税率(%).编码",
+          "level": 1,
+          "example": "rm4yD"
+        },
+        {
+          "name": "taxrate_name",
+          "type": "String",
+          "description": "默认税率(%).名称",
+          "level": 1,
+          "example": "rQRWS"
+        },
+        {
+          "name": "taxrate_status",
+          "type": "String",
+          "description": "默认税率(%).数据状态 [A:暂存, B:已提交, C:已审核]",
+          "level": 1,
+          "example": "C"
+        },
+        {
+          "name": "taxrate_masterid",
+          "type": "Long",
+          "description": "默认税率(%).主数据内码",
+          "level": 1,
+          "example": "3162641863288920064"
+        },
+        {
+          "name": "taxrate_taxrate",
+          "type": "Decimal",
+          "description": "默认税率(%).值",
+          "level": 1,
+          "example": "23.57"
+        },
+        {
+          "name": "versionrule_id",
+          "type": "Long",
+          "description": "版本编码规则.id",
+          "level": 1,
+          "example": "7013352286621386752"
+        },
+        {
+          "name": "versionrule_number",
+          "type": "String",
+          "description": "版本编码规则.编码",
+          "level": 1,
+          "example": "u3pFG"
+        },
+        {
+          "name": "versionrule_name",
+          "type": "String",
+          "description": "版本编码规则.名称",
+          "level": 1,
+          "example": "EFhaA"
+        },
+        {
+          "name": "versionrule_masterid",
+          "type": "Long",
+          "description": "版本编码规则.主数据内码",
+          "level": 1,
+          "example": "7704524592451766272"
+        },
+        {
+          "name": "measureunitid_id",
+          "type": "Long",
+          "description": "源单位.id",
+          "level": 2,
+          "example": "3211045620191545344"
+        },
+        {
+          "name": "measureunitid_number",
+          "type": "String",
+          "description": "源单位.编码",
+          "level": 2,
+          "example": "T0FYO"
+        },
+        {
+          "name": "measureunitid_name",
+          "type": "String",
+          "description": "源单位.名称",
+          "level": 2,
+          "example": "XdSrf"
+        },
+        {
+          "name": "measureunitid_masterid",
+          "type": "Long",
+          "description": "源单位.主数据内码",
+          "level": 2,
+          "example": "6210560156325307392"
+        },
+        {
+          "name": "measureunitid_precision",
+          "type": "Integer",
+          "description": "源单位.单位精度",
+          "level": 2,
+          "example": 48
+        },
+        {
+          "name": "measureunitid_precisionaccount",
+          "type": "String",
+          "description": "源单位.精度处理 [1:四舍五入, 2:舍位, 3:进位]",
+          "level": 2,
+          "example": "1"
+        },
+        {
+          "name": "measureunitid_conversiontype",
+          "type": "String",
+          "description": "源单位.换算类型 [1:固定, 2:浮动]",
+          "level": 2,
+          "example": "1"
+        },
+        {
+          "name": "desmuid_id",
+          "type": "Long",
+          "description": "基本单位.id",
+          "level": 2,
+          "example": "3854934799763200000"
+        },
+        {
+          "name": "desmuid_number",
+          "type": "String",
+          "description": "基本单位.编码",
+          "level": 2,
+          "example": "upOgx"
+        },
+        {
+          "name": "desmuid_name",
+          "type": "String",
+          "description": "基本单位.名称",
+          "level": 2,
+          "example": "1eDLa"
+        },
+        {
+          "name": "desmuid_masterid",
+          "type": "Long",
+          "description": "基本单位.主数据内码",
+          "level": 2,
+          "example": "3146920551148957696"
+        },
+        {
+          "name": "desmuid_precision",
+          "type": "Integer",
+          "description": "基本单位.单位精度",
+          "level": 2,
+          "example": 39
+        },
+        {
+          "name": "desmuid_precisionaccount",
+          "type": "String",
+          "description": "基本单位.精度处理 [1:四舍五入, 2:舍位, 3:进位]",
+          "level": 2,
+          "example": "1"
+        },
+        {
+          "name": "desmuid_conversiontype",
+          "type": "String",
+          "description": "基本单位.换算类型 [1:固定, 2:浮动]",
+          "level": 2,
+          "example": "1"
+        }
+      ],
+      "requestExample": {
+        "id": [
+          "6248905637182660608",
+          "7627559557886004224"
+        ],
+        "number": [
+          "Item-00030902",
+          "Item-00030903"
+        ],
+        "createorg_number": [
+          "A0000000"
+        ],
+        "start_createtime": "2025-05-06 17:01:16",
+        "end_createtime": "2025-05-06 17:01:16",
+        "start_modifytime": "2025-05-06 17:01:16",
+        "end_modifytime": "2025-05-06 17:01:16",
+        "start_approvedate": "2025-05-05",
+        "end_approvedate": "2025-05-05",
+        "status": [
+          "A",
+          "B"
+        ]
+      },
+      "responseExample": null,
+      "notes": [
+        "DTS 包含返回字段定义，但不一定包含完整返回 JSON 示例。",
+        "requestExample 仅由字段示例组合；DTS 未可靠描述 data 等请求外层结构。"
+      ]
+    }
+  ]
+}

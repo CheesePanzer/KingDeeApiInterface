@@ -1,0 +1,16 @@
+﻿名称,链接,已爬取
+物料和组织公共信息批量新增,https://dev.kingdee.com/open/detail/api/1970695485387725824,是
+物料批量查询,https://dev.kingdee.com/open/detail/api/1766620646348971008,是
+物料批量删除,https://dev.kingdee.com/open/detail/api/1766620642506977280,是
+BOM维护查询,https://dev.kingdee.com/open/detail/api/1758916834259636224,是
+BOM维护批量新增,https://dev.kingdee.com/open/detail/api/1935906279071431680,是
+BOM维护批量删除,https://dev.kingdee.com/open/detail/api/1935906283794219008,是
+销售订单查询,https://dev.kingdee.com/open/detail/api/1769178924861893632,是
+销售订单批量新增,https://dev.kingdee.com/open/detail/api/1758916927759059968,是
+销售订单批量删除,https://dev.kingdee.com/open/detail/api/1769178930540992512,是
+查询客户信息,https://dev.kingdee.com/open/detail/api/1758916939779935232,是
+新增客户信息,https://dev.kingdee.com/open/detail/api/1758916937414348800,是
+客户批量删除,https://dev.kingdee.com/open/detail/api/1769178935993587712,是
+物料生产信息批量新增,https://dev.kingdee.com/open/detail/api/1972145037168884736,是
+物料生产信息批量查询,https://dev.kingdee.com/open/detail/api/1777876190510467072,是
+物料生产信息批量更新,https://dev.kingdee.com/open/detail/api/1972869805560053760,是

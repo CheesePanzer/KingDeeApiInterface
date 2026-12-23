@@ -1,0 +1,346 @@
+{
+  "reportVersion": "1.0",
+  "locale": "zh_CN",
+  "description": "供 LLM 审阅和设计接口的人类可读 API 契约；不用于直接生成源码。",
+  "apis": [
+    {
+      "name": "物料组织公共信息批量新增",
+      "operationId": "batchAdd",
+      "description": "",
+      "method": "POST",
+      "path": "/v2/basedata/bd_materialcommon/batchAdd",
+      "productVersion": "Cosmic V6.0.6",
+      "apiVersion": "2",
+      "updatedAt": "2025-11-06 14:20:10 UTC+8",
+      "creator": "resource administrator",
+      "sourceFile": "物料组织公共信息批量新增_batchAdd_xk.dts",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "description": "内容格式"
+        },
+        {
+          "name": "accesstoken",
+          "value": "获取的accesstoken值",
+          "description": "Token认证方式的请求令牌，其它访问策略请查看认证鉴权指南了解。"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "唯一的requestId",
+          "description": "非必传参数，防止接口被重复调用"
+        },
+        {
+          "name": "x-acgw-identity",
+          "value": "获取的x-acgw-identity值",
+          "description": "调用API的身份标识，第三方应用启用后自动颁发"
+        }
+      ],
+      "requestFields": [
+        {
+          "name": "masterid_number",
+          "type": "String",
+          "description": "物料编码.编码",
+          "level": 1,
+          "example": "Item-00031996",
+          "required": true
+        },
+        {
+          "name": "createorg_number",
+          "type": "String",
+          "description": "公共信息创建组织.编码",
+          "level": 1,
+          "example": "A0000000",
+          "required": true
+        },
+        {
+          "name": "materialtype",
+          "type": "String",
+          "description": "物料类型 [1:物资, 7:费用, 8:资产, 9:服务, 3:套件, 2:虚拟件, 4:可配置件, 5:特征件]",
+          "level": 1,
+          "example": "1",
+          "required": true
+        },
+        {
+          "name": "materialattr",
+          "type": "String",
+          "description": "物料属性 [10030:自制, 10040:外购, 10050:委外, 10020:虚拟]",
+          "level": 1,
+          "example": "10040",
+          "required": true
+        },
+        {
+          "name": "configproperties",
+          "type": "String",
+          "description": "配置属性 [1:, 2:子项选配, 3:特征选配]",
+          "level": 1,
+          "example": "1",
+          "required": false
+        },
+        {
+          "name": "enablepur",
+          "type": "Boolean",
+          "description": "采购信息",
+          "level": 1,
+          "example": true,
+          "required": false
+        },
+        {
+          "name": "enablesale",
+          "type": "Boolean",
+          "description": "销售信息",
+          "level": 1,
+          "example": true,
+          "required": false
+        },
+        {
+          "name": "enableinv",
+          "type": "Boolean",
+          "description": "库存信息",
+          "level": 1,
+          "example": true,
+          "required": false
+        },
+        {
+          "name": "enableproduct",
+          "type": "Boolean",
+          "description": "生产信息",
+          "level": 1,
+          "example": true,
+          "required": false
+        },
+        {
+          "name": "enableasset",
+          "type": "Boolean",
+          "description": "可资产",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "enableoutsource",
+          "type": "Boolean",
+          "description": "可委外",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "enableconsign",
+          "type": "Boolean",
+          "description": "可委托代销",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "enablevmi",
+          "type": "Boolean",
+          "description": "可VMI",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "enableinspect",
+          "type": "Boolean",
+          "description": "质检信息",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "enabletrustee",
+          "type": "Boolean",
+          "description": "可受托",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "audittime",
+          "type": "DateTime",
+          "description": "审核时间",
+          "level": 1,
+          "example": "2024-03-11 10:51:50",
+          "required": false
+        },
+        {
+          "name": "enableplan",
+          "type": "Boolean",
+          "description": "计划信息",
+          "level": 1,
+          "example": true,
+          "required": false
+        },
+        {
+          "name": "enableqtyctrl",
+          "type": "Boolean",
+          "description": "可发量控制",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "id",
+          "type": "Long",
+          "description": "id",
+          "level": 1,
+          "example": "8755963735414904832",
+          "required": false
+        },
+        {
+          "name": "group_number",
+          "type": "String",
+          "description": "存货类别.编码[CHJZFL01-SYS原材料 CHJZFL02-SYS辅料 CHJZFL03-SYS自制半成品 CHJZFL04-SYS委外半成品 CHJZFL05-SYS产成品 CHJZFL06-SYS库存商品 CHJZFL07-SYS资产 CHJZFL08-SYS费用 CHJZFL09-SYS服务]",
+          "level": 1,
+          "example": "CHJZFL01-SYS",
+          "required": true
+        },
+        {
+          "name": "controlplan",
+          "type": "Boolean",
+          "description": "可计划",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "enablebom",
+          "type": "Boolean",
+          "description": "可BOM",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "enableself",
+          "type": "Boolean",
+          "description": "可自制",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "controlinv",
+          "type": "Boolean",
+          "description": "可库存",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "controlsale",
+          "type": "Boolean",
+          "description": "可销售",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "controlpur",
+          "type": "Boolean",
+          "description": "可采购",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "controlinspect",
+          "type": "Boolean",
+          "description": "可质检",
+          "level": 1,
+          "example": false,
+          "required": false
+        },
+        {
+          "name": "serviceattribute",
+          "type": "Entries",
+          "description": "业务属性[1001物资 2001服务 2002费用 2003资产]",
+          "level": 1,
+          "example": [
+            {
+              "number": "1001"
+            }
+          ],
+          "required": true
+        },
+        {
+          "name": "number",
+          "type": "String",
+          "description": "业务属性.编码[1001物资 2001服务 2002费用 2003资产]",
+          "level": 2,
+          "example": "2nXoK",
+          "required": true
+        },
+        {
+          "name": "taxrate_number",
+          "type": "String",
+          "description": "默认税率(%).编码",
+          "level": 1,
+          "example": "V11",
+          "required": false
+        },
+        {
+          "name": "bondcontrol",
+          "type": "String",
+          "description": "保税控制[0非保税 1保税 2不控制]",
+          "level": 1,
+          "example": "0",
+          "required": false
+        },
+        {
+          "name": "atpcheck",
+          "type": "String",
+          "description": "ATP检查",
+          "level": 1,
+          "example": "0",
+          "required": false
+        }
+      ],
+      "responseFields": [],
+      "requestExample": {
+        "masterid_number": "Item-00031996",
+        "createorg_number": "A0000000",
+        "materialtype": "1",
+        "materialattr": "10040",
+        "configproperties": "1",
+        "enablepur": true,
+        "enablesale": true,
+        "enableinv": true,
+        "enableproduct": true,
+        "enableasset": false,
+        "enableoutsource": false,
+        "enableconsign": false,
+        "enablevmi": false,
+        "enableinspect": false,
+        "enabletrustee": false,
+        "audittime": "2024-03-11 10:51:50",
+        "enableplan": true,
+        "enableqtyctrl": false,
+        "id": "8755963735414904832",
+        "group_number": "CHJZFL01-SYS",
+        "controlplan": false,
+        "enablebom": false,
+        "enableself": false,
+        "controlinv": false,
+        "controlsale": false,
+        "controlpur": false,
+        "controlinspect": false,
+        "serviceattribute": [
+          {
+            "number": "2nXoK"
+          }
+        ],
+        "taxrate_number": "V11",
+        "bondcontrol": "0",
+        "atpcheck": "0"
+      },
+      "responseExample": null,
+      "notes": [
+        "DTS 未包含返回参数和返回结构示例，不能仅根据该文件设计强类型返回模型。",
+        "requestExample 仅由字段示例组合；DTS 未可靠描述 data 等请求外层结构。"
+      ]
+    }
+  ]
+}
