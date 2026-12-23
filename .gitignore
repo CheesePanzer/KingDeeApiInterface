@@ -1,0 +1,24 @@
+## .NET build output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+
+## JetBrains Rider
+.idea/
+*.sln.iml
+
+## Visual Studio Code
+.vscode/
+
+## NuGet packages
+*.nupkg
+*.snupkg
+
+## Operating system files
+.DS_Store
+Thumbs.db
