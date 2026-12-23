@@ -41,7 +41,7 @@ public sealed class KingDeeErpClientTests
     }
 
     [Fact]
-    public async Task PostAsync_ThrowsForHttpFailureWithoutExposingBody()
+    public async Task PostAsync_ThrowsForHttpFailureWithResponseBody()
     {
         var client = CreateClient(HttpStatusCode.BadGateway, "sensitive response body");
 
@@ -49,7 +49,7 @@ public sealed class KingDeeErpClientTests
             () => client.PostAsync<object, TestData>("api/test", new { }));
 
         Assert.Equal(HttpStatusCode.BadGateway, exception.StatusCode);
-        Assert.DoesNotContain("sensitive", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("sensitive response body", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

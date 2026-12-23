@@ -38,7 +38,9 @@ $env:KingDeeIntegration__Connection__AccountId = "account-id"
 ```text
 创建组织：01
 基本单位：pcs
+物料类型：1
 物料属性：10030
+存货类别：CHJZFL01-SYS
 领送料方式：11010
 倒冲方式：A
 生产单位：pcs
@@ -59,6 +61,6 @@ dotnet run --project tests/KingDeeApi.IntegrationTests/KingDeeApi.IntegrationTes
 当前场景按顺序调用：
 
 1. 物料和组织公共信息批量新增；
-2. 使用同一物料编码新增物料生产信息。
+2. 更新批量新增物料时自动生成的物料生产信息。
 
 每次运行会按 UTC 时间生成新的物料编码。程序会在真实环境创建数据，目前不会自动删除；连接或业务调用失败时进程退出码为 1。

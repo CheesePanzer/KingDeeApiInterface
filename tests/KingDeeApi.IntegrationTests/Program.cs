@@ -66,6 +66,12 @@ try
                             Number = materialNumber,
                             CreateOrganization = settings.MockMaterial.CreateOrganization,
                             BaseUnit = settings.MockMaterial.BaseUnit
+                        },
+                        CommonInfo = new MaterialCommonData
+                        {
+                            MaterialType = settings.MockMaterial.MaterialType,
+                            MaterialAttribute = settings.MockMaterial.MaterialAttribute,
+                            InventoryCategory = settings.MockMaterial.InventoryCategory
                         }
                     }
                 ]
@@ -77,33 +83,27 @@ try
         materialResult.GetRawText());
 
     logger.LogInformation(
-        "Creating manufacturing information for material {MaterialNumber}.",
+        "Updating manufacturing information for material {MaterialNumber}.",
         materialNumber);
 
     var manufacturingResult = await application.Services
         .GetRequiredService<IKingDeeMaterialManufacturingService>()
-        .BatchSaveAsync(
-            new MaterialManufacturingBatchSaveRequest
+        .BatchUpdateAsync(
+            new MaterialManufacturingBatchUpdateRequest
             {
                 Data =
                 [
-                    new MaterialManufacturingSaveItem
+                    new MaterialManufacturingUpdateItem
                     {
                         MaterialNumber = materialNumber,
-                        CreateOrganizationNumber = settings.MockMaterial.CreateOrganization,
-                        MaterialAttribute = settings.MockMaterial.MaterialAttribute,
-                        IssueMode = settings.MockMaterial.IssueMode,
-                        BackflushMode = settings.MockMaterial.BackflushMode,
-                        ManufacturingUnitNumber = settings.MockMaterial.ManufacturingUnit,
-                        SupplyOrganizationNumber = settings.MockMaterial.SupplyOrganization,
-                        SubItemUnitNumber = settings.MockMaterial.SubItemUnit
+                        CreateOrganizationNumber = settings.MockMaterial.CreateOrganization
                     }
                 ]
             },
             CreateRequestOptions());
 
     logger.LogInformation(
-        "Manufacturing information creation completed. Success: {SuccessCount}; Failed: {FailCount}.",
+        "Manufacturing information update completed. Success: {SuccessCount}; Failed: {FailCount}.",
         manufacturingResult.SuccessCount,
         manufacturingResult.FailCount);
 }

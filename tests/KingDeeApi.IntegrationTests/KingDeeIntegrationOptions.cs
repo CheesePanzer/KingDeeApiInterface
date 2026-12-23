@@ -34,7 +34,11 @@ internal sealed class MockMaterialOptions
 
     public string BaseUnit { get; set; } = "pcs";
 
+    public string MaterialType { get; set; } = "1";
+
     public string MaterialAttribute { get; set; } = "10030";
+
+    public string InventoryCategory { get; set; } = "CHJZFL01-SYS";
 
     public string IssueMode { get; set; } = "11010";
 
