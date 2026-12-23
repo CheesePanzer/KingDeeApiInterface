@@ -26,6 +26,9 @@ public static class KingDeeServiceCollectionExtensions
         services.TryAddSingleton<KingDeeTokenManager>();
         services.TryAddTransient<KingDeeAuthenticationHandler>();
         services.TryAddTransient<IKingDeeMaterialService, KingDeeMaterialService>();
+        services.TryAddTransient<
+            IKingDeeMaterialManufacturingService,
+            KingDeeMaterialManufacturingService>();
 
         services.AddHttpClient(KingDeeTokenManager.HttpClientName, client =>
         {
