@@ -1,6 +1,7 @@
 using KingDeeApi.Authentication;
 using KingDeeApi.Clients;
 using KingDeeApi.Configuration;
+using KingDeeApi.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -24,6 +25,7 @@ public static class KingDeeServiceCollectionExtensions
         services.TryAddSingleton<IKingDeeTokenStore, InMemoryKingDeeTokenStore>();
         services.TryAddSingleton<KingDeeTokenManager>();
         services.TryAddTransient<KingDeeAuthenticationHandler>();
+        services.TryAddTransient<IKingDeeMaterialService, KingDeeMaterialService>();
 
         services.AddHttpClient(KingDeeTokenManager.HttpClientName, client =>
         {
