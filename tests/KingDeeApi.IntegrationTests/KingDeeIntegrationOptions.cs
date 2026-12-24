@@ -7,6 +7,8 @@ internal sealed class KingDeeIntegrationOptions
     public MockMaterialOptions MockMaterial { get; set; } = new();
 
     public MockBomOptions MockBom { get; set; } = new();
+
+    public MockSalesOrderOptions MockSalesOrder { get; set; } = new();
 }
 
 internal sealed class KingDeeConnectionOptions
@@ -88,4 +90,25 @@ internal sealed class MockBomOptions
     public string ValidFrom { get; set; } = "1970-01-01 00:00:00";
 
     public string ValidTo { get; set; } = "2999-12-31 23:59:59";
+}
+
+internal sealed class MockSalesOrderOptions
+{
+    public string CustomerNumber { get; set; } = string.Empty;
+
+    public string SalesOrganization { get; set; } = "01";
+
+    public string StockOrganization { get; set; } = "01";
+
+    public string SettlementOrganization { get; set; } = "01";
+
+    public string BillType { get; set; } = "sm_SalesOrder_STD_BT_S";
+
+    public string BusinessType { get; set; } = "210";
+
+    public string LineType { get; set; } = "010";
+
+    public string Unit { get; set; } = "pcs";
+
+    public decimal Quantity { get; set; } = 1;
 }

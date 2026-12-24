@@ -1,10 +1,5 @@
 using KingDeeApi;
-using KingDeeApi.Http;
 using KingDeeApi.IntegrationTests;
-using KingDeeApi.Models.MaterialManufacturing;
-using KingDeeApi.Models.Materials;
-using KingDeeApi.Models.Boms;
-using KingDeeApi.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,137 +39,30 @@ await using var application = builder.Build();
 var logger = application.Services
     .GetRequiredService<ILoggerFactory>()
     .CreateLogger("KingDeeApi.Integration");
+var testErpApi = new TestErpApi(application.Services, settings, logger);
 
 try
 {
-    var suffix = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmssfff");
-    var materialNumber = settings.MockMaterial.NumberPrefix + suffix;
+    // 步骤 1：创建物料及组织公共信息。
+    var materialNumber = await testErpApi.CreateMaterialAsync();
 
-    logger.LogInformation("Creating material {MaterialNumber}.", materialNumber);
+    // 步骤 2：更新创建物料时自动生成的生产信息。
+    //await testErpApi.UpdateMaterialManufacturingAsync(materialNumber);
 
-    var materialResult = await application.Services
-        .GetRequiredService<IKingDeeMaterialService>()
-        .BatchAddAllAsync(
-            new MaterialBatchAddAllRequest
-            {
-                Materials =
-                [
-                    new MaterialData
-                    {
-                        MaterialInfo = new MaterialMasterData
-                        {
-                            Name = $"{settings.MockMaterial.NamePrefix}-{suffix}",
-                            Number = materialNumber,
-                            CreateOrganization = settings.MockMaterial.CreateOrganization,
-                            BaseUnit = settings.MockMaterial.BaseUnit
-                        },
-                        CommonInfo = new MaterialCommonData
-                        {
-                            MaterialType = settings.MockMaterial.MaterialType,
-                            MaterialAttribute = settings.MockMaterial.MaterialAttribute,
-                            InventoryCategory = settings.MockMaterial.InventoryCategory
-                        }
-                    }
-                ]
-            },
-            CreateRequestOptions());
-
-    logger.LogInformation(
-        "Material creation completed. Result: {Result}.",
-        materialResult.GetRawText());
-
-    logger.LogInformation(
-        "Updating manufacturing information for material {MaterialNumber}.",
-        materialNumber);
-
-    var manufacturingResult = await application.Services
-        .GetRequiredService<IKingDeeMaterialManufacturingService>()
-        .BatchUpdateAsync(
-            new MaterialManufacturingBatchUpdateRequest
-            {
-                Data =
-                [
-                    new MaterialManufacturingUpdateItem
-                    {
-                        MaterialNumber = materialNumber,
-                        CreateOrganizationNumber = settings.MockMaterial.CreateOrganization
-                    }
-                ]
-            },
-            CreateRequestOptions());
-
-    logger.LogInformation(
-        "Manufacturing information update completed. Success: {SuccessCount}; Failed: {FailCount}.",
-        manufacturingResult.SuccessCount,
-        manufacturingResult.FailCount);
-
+    // 步骤 3：物料审核后创建 BOM。
     Console.WriteLine();
     Console.WriteLine($"请在金蝶中审核物料 {materialNumber}，完成后按 Enter 继续创建 BOM...");
     Console.ReadLine();
+    await testErpApi.CreateBomAsync(materialNumber);
 
-    var bomSettings = settings.MockBom;
-    var bomNumber = materialNumber + bomSettings.NumberSuffix;
-    logger.LogInformation(
-        "Creating BOM {BomNumber} for material {MaterialNumber}.",
-        bomNumber,
-        materialNumber);
-
-    var bomResult = await application.Services
-        .GetRequiredService<IKingDeeBomService>()
-        .BatchAddAsync(
-            new BomBatchAddRequest
-            {
-                Data =
-                [
-                    new BomAddItem
-                    {
-                        Number = bomNumber,
-                        CreateOrganizationNumber = settings.MockMaterial.CreateOrganization,
-                        TypeNumber = bomSettings.BomType,
-                        BomUse = bomSettings.BomUse,
-                        MaterialNumber = materialNumber,
-                        ManufacturingUnitNumber = settings.MockMaterial.ManufacturingUnit,
-                        BaseUnitNumber = settings.MockMaterial.BaseUnit,
-                        Entries =
-                        [
-                            new BomEntryItem
-                            {
-                                EntryType = bomSettings.EntryType,
-                                MaterialNumber = bomSettings.ComponentMaterialNumber,
-                                ChildType = bomSettings.ChildType,
-                                QuantityType = bomSettings.QuantityType,
-                                UnitNumber = bomSettings.ComponentUnit,
-                                Numerator = bomSettings.Numerator,
-                                Denominator = bomSettings.Denominator,
-                                OwnerType = bomSettings.OwnerType,
-                                IssueMode = bomSettings.IssueMode,
-                                SupplyOrganizationNumber = bomSettings.SupplyOrganization,
-                                WarehouseNumber = bomSettings.Warehouse,
-                                BackflushMode = bomSettings.BackflushMode,
-                                ValidFrom = bomSettings.ValidFrom,
-                                ValidTo = bomSettings.ValidTo
-                            }
-                        ]
-                    }
-                ]
-            },
-            CreateRequestOptions());
-
-    logger.LogInformation(
-        "BOM creation completed. Success: {SuccessCount}; Failed: {FailCount}.",
-        bomResult.SuccessCount,
-        bomResult.FailCount);
+    // 步骤 4：使用新物料创建销售订单。
+    await testErpApi.CreateSalesOrderAsync(materialNumber);
 }
 catch (Exception exception)
 {
     logger.LogError(exception, "Kingdee API integration failed.");
     Environment.ExitCode = 1;
 }
-
-static KingDeeRequestOptions CreateRequestOptions() => new()
-{
-    IdempotencyKey = Guid.NewGuid().ToString("N")
-};
 
 static void ValidateConnection(KingDeeConnectionOptions connection)
 {
