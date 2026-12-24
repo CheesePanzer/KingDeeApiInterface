@@ -34,6 +34,18 @@ public sealed record SalesOrderAddItem
     /// <summary>业务类型编码。</summary>
     [JsonPropertyName("biztype_number")]
     public required string BusinessTypeNumber { get; init; }
+
+    /// <summary>销售部门编码。</summary>
+    [JsonPropertyName("dept_number")]
+    public required string SalesDepartmentNumber { get; init; }
+
+    /// <summary>销售员业务员编码。</summary>
+    [JsonPropertyName("operator_operatornumber")]
+    public required string SalespersonNumber { get; init; }
+
+    /// <summary>汇率表编码。</summary>
+    [JsonPropertyName("exratetable_number")]
+    public required string ExchangeRateTableNumber { get; init; }
 }
 
 public sealed record SalesOrderEntryItem
@@ -61,4 +73,7 @@ public sealed record SalesOrderEntryItem
     /// <summary>销售数量。</summary>
     [JsonPropertyName("qty")]
     public required decimal Quantity { get; init; }
+
+    [JsonPropertyName("discounttype")]
+    public required string DiscountType { get; init; }
 }

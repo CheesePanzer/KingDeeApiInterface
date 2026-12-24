@@ -108,11 +108,19 @@ internal sealed class MockSalesOrderOptions
 
     public string BusinessType { get; set; } = "210";
 
+    public string SalesDepartment { get; set; } = "010301";
+
+    public string Salesperson { get; set; } = "ID-001026";
+
+    public string ExchangeRateTable { get; set; } = "ERT-01";
+
     public string LineType { get; set; } = "010";
 
     public string Unit { get; set; } = "pcs";
 
     public decimal Quantity { get; set; } = 1;
+
+    public string DiscountType { get; set; } = "A";
 }
 
 internal sealed class MockCustomerOptions

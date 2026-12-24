@@ -71,6 +71,6 @@ BOM 模拟数据位于 `KingDeeIntegration:MockBom`。默认子项物料编码�
 
 客户模拟数据位于 `KingDeeIntegration:MockCustomer`。新增客户只使用文档必填的名称、编码和创建组织。客户删除接口已在 `TestErpApi.DeleteCustomerAsync` 中提供，但默认流程不会删除已被销售订单引用的客户。
 
-销售订单模拟数据位于 `KingDeeIntegration:MockSalesOrder`。默认流程使用刚创建的客户，因此不必填写 `CustomerNumber`；如果单独调用销售订单方法，可填写目标环境中已审核、可用的客户编码。销售组织、发货组织、结算组织、单位、单据类型、业务类型和行类型已提供默认值，但如果目标环境编码不同也需要覆盖。
+销售订单模拟数据位于 `KingDeeIntegration:MockSalesOrder`。默认流程使用刚创建的客户，因此不必填写 `CustomerNumber`；如果单独调用销售订单方法，可填写目标环境中已审核、可用的客户编码。当前真实环境要求销售部门 `010301`、销售员 `ID-001026`、汇率表 `ERT-01`，这些值已作为默认测试配置；如果目标环境编码不同需要覆盖。
 
 每次运行会按 UTC 时间生成新的物料编码。程序会在真实环境创建数据，目前不会自动删除；连接或业务调用失败时进程退出码为 1。

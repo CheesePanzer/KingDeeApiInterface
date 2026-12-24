@@ -253,6 +253,9 @@ internal sealed class TestErpApi
                             CustomerNumber = customerNumber,
                             BillTypeNumber = settings.BillType,
                             BusinessTypeNumber = settings.BusinessType,
+                            SalesDepartmentNumber = settings.SalesDepartment,
+                            SalespersonNumber = settings.Salesperson,
+                            ExchangeRateTableNumber = settings.ExchangeRateTable,
                             Entries =
                             [
                                 new SalesOrderEntryItem
@@ -262,7 +265,8 @@ internal sealed class TestErpApi
                                     UnitNumber = settings.Unit,
                                     StockOrganizationNumber = settings.StockOrganization,
                                     SettlementOrganizationNumber = settings.SettlementOrganization,
-                                    Quantity = settings.Quantity
+                                    Quantity = settings.Quantity,
+                                    DiscountType = settings.DiscountType
                                 }
                             ]
                         }
