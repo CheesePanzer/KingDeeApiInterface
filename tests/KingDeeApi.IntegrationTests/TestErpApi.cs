@@ -1,5 +1,6 @@
 using KingDeeApi.Http;
 using KingDeeApi.Models.Boms;
+using KingDeeApi.Models.Customers;
 using KingDeeApi.Models.MaterialManufacturing;
 using KingDeeApi.Models.Materials;
 using KingDeeApi.Models.SalesOrders;
@@ -152,10 +153,82 @@ internal sealed class TestErpApi
             result.FailCount);
     }
 
-    public async Task CreateSalesOrderAsync(string materialNumber)
+    public async Task<string> CreateCustomerAsync()
+    {
+        var settings = _settings.MockCustomer;
+        var suffix = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmssfff");
+        var customerNumber = settings.NumberPrefix + suffix;
+
+        _logger.LogInformation("Creating customer {CustomerNumber}.", customerNumber);
+
+        var result = await _services
+            .GetRequiredService<IKingDeeCustomerService>()
+            .AddAsync(
+                new CustomerAddRequest
+                {
+                    Data =
+                    [
+                        new CustomerAddItem
+                        {
+                            Name = $"{settings.NamePrefix}-{suffix}",
+                            Number = customerNumber,
+                            CreateOrganizationNumber = settings.CreateOrganization
+                        }
+                    ]
+                },
+                CreateRequestOptions());
+
+        _logger.LogInformation(
+            "Customer creation completed. Success: {SuccessCount}; Failed: {FailCount}.",
+            result.SuccessCount,
+            result.FailCount);
+
+        return customerNumber;
+    }
+
+    public async Task QueryCustomerAsync(string customerNumber)
+    {
+        var result = await _services
+            .GetRequiredService<IKingDeeCustomerService>()
+            .QueryAsync(
+                new CustomerQueryRequest
+                {
+                    PageSize = 10,
+                    Data = new CustomerQueryFilter
+                    {
+                        Numbers = [customerNumber]
+                    }
+                });
+
+        _logger.LogInformation(
+            "Customer query completed. Matched {Count} customer records.",
+            result.Rows.Count);
+    }
+
+    public async Task DeleteCustomerAsync(params string[] customerIds)
+    {
+        var result = await _services
+            .GetRequiredService<IKingDeeCustomerService>()
+            .BatchDeleteAsync(
+                new CustomerBatchDeleteRequest
+                {
+                    Data = new CustomerBatchDeleteData { Ids = customerIds }
+                },
+                CreateRequestOptions());
+
+        _logger.LogInformation(
+            "Customer deletion completed. Success: {SuccessCount}; Failed: {FailCount}.",
+            result.SuccessCount,
+            result.FailCount);
+    }
+
+    public async Task CreateSalesOrderAsync(
+        string materialNumber,
+        string? customerNumber = null)
     {
         var settings = _settings.MockSalesOrder;
-        if (string.IsNullOrWhiteSpace(settings.CustomerNumber))
+        customerNumber ??= settings.CustomerNumber;
+        if (string.IsNullOrWhiteSpace(customerNumber))
         {
             throw new InvalidOperationException(
                 "Set KingDeeIntegration:MockSalesOrder:CustomerNumber before creating a sales order.");
@@ -163,7 +236,7 @@ internal sealed class TestErpApi
 
         _logger.LogInformation(
             "Creating sales order for customer {CustomerNumber} and material {MaterialNumber}.",
-            settings.CustomerNumber,
+            customerNumber,
             materialNumber);
 
         var result = await _services
@@ -177,7 +250,7 @@ internal sealed class TestErpApi
                         {
                             BusinessDate = DateTime.Today.ToString("yyyy-MM-dd"),
                             SalesOrganizationNumber = settings.SalesOrganization,
-                            CustomerNumber = settings.CustomerNumber,
+                            CustomerNumber = customerNumber,
                             BillTypeNumber = settings.BillType,
                             BusinessTypeNumber = settings.BusinessType,
                             Entries =

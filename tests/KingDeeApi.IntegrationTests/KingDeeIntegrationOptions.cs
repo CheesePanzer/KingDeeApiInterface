@@ -9,6 +9,8 @@ internal sealed class KingDeeIntegrationOptions
     public MockBomOptions MockBom { get; set; } = new();
 
     public MockSalesOrderOptions MockSalesOrder { get; set; } = new();
+
+    public MockCustomerOptions MockCustomer { get; set; } = new();
 }
 
 internal sealed class KingDeeConnectionOptions
@@ -111,4 +113,13 @@ internal sealed class MockSalesOrderOptions
     public string Unit { get; set; } = "pcs";
 
     public decimal Quantity { get; set; } = 1;
+}
+
+internal sealed class MockCustomerOptions
+{
+    public string NamePrefix { get; set; } = "KingDeeApi集成测试客户";
+
+    public string NumberPrefix { get; set; } = "KDAPI-CUS-";
+
+    public string CreateOrganization { get; set; } = "01";
 }

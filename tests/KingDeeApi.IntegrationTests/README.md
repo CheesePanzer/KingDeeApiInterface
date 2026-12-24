@@ -64,10 +64,13 @@ dotnet run --project tests/KingDeeApi.IntegrationTests/KingDeeApi.IntegrationTes
 2. 更新批量新增物料时自动生成的物料生产信息。
 3. 暂停并等待人工在金蝶中审核新物料；
 4. 按 Enter 后，使用新物料作为产品、既有基础物料作为子项创建 BOM。
-5. 使用新物料创建销售订单。
+5. 新增客户并按客户编码查询确认；
+6. 使用新物料和新客户创建销售订单。
 
 BOM 模拟数据位于 `KingDeeIntegration:MockBom`。默认子项物料编码沿用旧 Python 测试中的 `04.06.03.0001`，发料组织为 `01`，默认发料仓库为 `CK-005`。运行前应确认目标环境中存在对应物料、单位、组织和仓库。
 
-销售订单模拟数据位于 `KingDeeIntegration:MockSalesOrder`。其中 `CustomerNumber` 无法从现有资料推断，必须填写目标环境中已审核、可用的客户编码。销售组织、发货组织、结算组织、单位、单据类型、业务类型和行类型已提供默认值，但如果目标环境编码不同也需要覆盖。
+客户模拟数据位于 `KingDeeIntegration:MockCustomer`。新增客户只使用文档必填的名称、编码和创建组织。客户删除接口已在 `TestErpApi.DeleteCustomerAsync` 中提供，但默认流程不会删除已被销售订单引用的客户。
+
+销售订单模拟数据位于 `KingDeeIntegration:MockSalesOrder`。默认流程使用刚创建的客户，因此不必填写 `CustomerNumber`；如果单独调用销售订单方法，可填写目标环境中已审核、可用的客户编码。销售组织、发货组织、结算组织、单位、单据类型、业务类型和行类型已提供默认值，但如果目标环境编码不同也需要覆盖。
 
 每次运行会按 UTC 时间生成新的物料编码。程序会在真实环境创建数据，目前不会自动删除；连接或业务调用失败时进程退出码为 1。

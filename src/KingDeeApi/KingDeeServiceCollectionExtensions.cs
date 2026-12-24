@@ -28,6 +28,7 @@ public static class KingDeeServiceCollectionExtensions
         services.TryAddTransient<IKingDeeMaterialService, KingDeeMaterialService>();
         services.TryAddTransient<IKingDeeBomService, KingDeeBomService>();
         services.TryAddTransient<IKingDeeSalesOrderService, KingDeeSalesOrderService>();
+        services.TryAddTransient<IKingDeeCustomerService, KingDeeCustomerService>();
         services.TryAddTransient<
             IKingDeeMaterialManufacturingService,
             KingDeeMaterialManufacturingService>();

@@ -49,14 +49,20 @@ try
     // 步骤 2：更新创建物料时自动生成的生产信息。
     //await testErpApi.UpdateMaterialManufacturingAsync(materialNumber);
 
-    // 步骤 3：物料审核后创建 BOM。
+    // 步骤 3：新增客户并按编码查询确认。
+    var customerNumber = await testErpApi.CreateCustomerAsync();
+    await testErpApi.QueryCustomerAsync(customerNumber);
+
+    // 步骤 4：物料审核后创建 BOM。
     Console.WriteLine();
     Console.WriteLine($"请在金蝶中审核物料 {materialNumber}，完成后按 Enter 继续创建 BOM...");
     Console.ReadLine();
     await testErpApi.CreateBomAsync(materialNumber);
 
-    // 步骤 4：使用新物料创建销售订单。
-    await testErpApi.CreateSalesOrderAsync(materialNumber);
+    // 步骤 5：使用新物料和新客户创建销售订单。
+    await testErpApi.CreateSalesOrderAsync(materialNumber, customerNumber);
+
+    // 客户删除接口已实现，但不在默认流程中删除销售订单引用的客户。
 }
 catch (Exception exception)
 {
